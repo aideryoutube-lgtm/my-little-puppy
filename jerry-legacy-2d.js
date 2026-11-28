@@ -42,7 +42,9 @@
     garden: {
       house: 'Baby_House_Garden_4s.mp4',
       run: 'Baby_Run_Garden_4s.mp4',
-      fetch: 'Baby_Ball_Garden_4s.mp4'
+      fetch: 'Baby_Ball_Garden_4s.mp4',
+      dig: 'Baby_Walk_Garden_4s.mp4',
+      explore: 'Baby_Explore_Garden_4s.mp4'
     },
     bedroom: {
       sleep: 'Baby_Sleep_Bedroom_4s.mp4',

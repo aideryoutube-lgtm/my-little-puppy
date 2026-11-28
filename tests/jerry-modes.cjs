@@ -432,7 +432,7 @@ test('Baby 2D keeps room icons and uses Ball and Walk labels in Garden', t => {
     }
     const before = save();
     for (const button of baby.querySelectorAll('button[id]')) {
-      if (room === 'bedroom' || ['Feed', 'Drink', 'Cookie', 'Snack', 'House', 'Run', 'Ball'].includes(button.getAttribute('aria-label'))) continue;
+      if (room !== 'kitchen' || ['Feed', 'Drink', 'Cookie', 'Snack'].includes(button.getAttribute('aria-label'))) continue;
       button.click();
       assert.equal($('#jerryLegacyClip'), null);
       assert.equal($('#jerryActionStatus').textContent, 'Coming soon');
@@ -464,7 +464,7 @@ const newBabyClips = [
     'bathroom', label, 'Baby_' + label + '_Bathroom_4s.mp4',
     { clean: 90, xp: 10, bathCount: label === 'Bath' ? 1 : 0 }
   ]),
-  ...['House', 'Run', 'Ball'].map(label => [
+  ...['House', 'Run', 'Ball', 'Walk', 'Explore'].map(label => [
     'garden', label, 'Baby_' + label + '_Garden_4s.mp4', { xp: 10, playCount: 0, fun: 50 }
   ]),
   ['kitchen', 'Feed', 'Baby_Feed_Kitchen_4s.mp4', { hunger: 80, feedCount: 1, xp: 10 }],
