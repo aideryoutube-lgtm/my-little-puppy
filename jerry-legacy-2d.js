@@ -14,9 +14,9 @@
   const bathroomActions = [
     ['Bath', '🛁'],
     ['Bubbles', '🫧', 'Puppy_Bubbles_Bathroom_4s.mp4'],
-    ['Brush', '🪮', 'Jerry_Puppy_Bathroom_Brush.mp4'],
-    ['Dry', '💨', 'Jerry_Puppy_Bathroom_Dry.mp4'],
-    ['Mirror', '🪞', 'Jerry_Puppy_Bathroom_Mirror.mp4']
+    ['Brush', '🪮', 'Puppy_Brush_Bathroom_4s.mp4'],
+    ['Dry', '💨', 'Puppy_Dry_Bathroom_4s.mp4'],
+    ['Mirror', '🪞', 'Puppy_Mirror_Bathroom_4s.mp4']
   ];
   const standardActions = document.querySelector('.scene-actions');
   const buttons = standardActions.querySelectorAll('button');
@@ -97,7 +97,7 @@
       { id: 'puppy-kitchen-snack', label: 'Snack', icon: '🥕', file: null }
     ],
     garden: [
-      { id: 'puppy-garden-house', label: 'House', icon: '🏠', file: null },
+      { id: 'puppy-garden-house', label: 'House', icon: '🏠', file: 'Puppy_House_Garden_4s.mp4' },
       { id: 'puppy-garden-run', label: 'Run', icon: '💨', file: null },
       { id: 'puppy-garden-fetch', label: 'Fetch', icon: '🎾', file: null },
       { id: 'puppy-garden-dig', label: 'Dig', icon: '🐾', file: null },
@@ -252,7 +252,7 @@
         return true;
       }
       const puppyRoomFile = puppy2d ? slot?.file || puppyRoomFiles[room]?.[action] : undefined;
-      const updatedPuppyBathClip = puppy2d && room === 'bathroom' && (action === 'bath' || action === 'bubbles');
+      const framedPuppyRoomClip = puppyRoomFile && (room === 'bathroom' || room === 'garden');
       const babyRoomFile = baby2d ? babySlot?.file || babyRoomFiles[room]?.[action] : undefined;
       const file = babyRoomFile || puppyRoomFile || videos[stage]?.[action];
       if (babySlot?.name === 'drink' || babySlot?.name === 'cookie') {
@@ -276,8 +276,8 @@
       renderActions();
       video.id = 'jerryLegacyClip';
       video.playsInline = true;
-      video.muted = !slot && !babyRoomFile && !updatedPuppyBathClip;
-      if (slot) video.classList.add('puppy-room-action-clip');
+      video.muted = !slot && !babyRoomFile && !framedPuppyRoomClip;
+      if (slot && !framedPuppyRoomClip) video.classList.add('puppy-room-action-clip');
       if (babyRoomFile && room === 'bedroom' && action !== 'sleep') {
         video.classList.add('baby-bedroom-action-clip');
       }
@@ -299,7 +299,7 @@
         video.src = url;
         video.play()?.catch(() => finish(request, 'error'));
       }
-      if ((puppyRoomFile && !slot && !updatedPuppyBathClip) || (stage === 'Baby' && action === 'dress')) {
+      if ((puppyRoomFile && !slot && !framedPuppyRoomClip) || (stage === 'Baby' && action === 'dress')) {
         // WebKit can stall on these HTTP streams. Play their original bytes from memory.
         request.download = new AbortController();
         fetch(source, { signal: request.download.signal }).then(response => {

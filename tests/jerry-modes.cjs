@@ -125,18 +125,11 @@ test('3D Dress opens the wardrobe, applies clothing and closes when leaving 3D',
   assert.equal($('#jerryLegacyClip'), null);
 });
 
-test('only 2D Bathroom shows the five icon controls and routes Puppy clips', async t => {
+test('only 2D Bathroom shows the five icon controls and routes Puppy clips', t => {
   const { w, $, click, events } = setup(t, 100);
   const panel = $('#bathroom2dActions');
   const original = $('.scene-actions');
   const originalMarkup = original.innerHTML;
-  let downloaded;
-  w.fetch = async path => {
-    downloaded = path;
-    return {ok: true, blob: async () => new w.Blob()};
-  };
-  w.URL.createObjectURL = () => 'blob:bathroom';
-  w.URL.revokeObjectURL = () => {};
   assert(panel.hidden);
   assert(!original.hidden);
 
@@ -153,14 +146,10 @@ test('only 2D Bathroom shows the five icon controls and routes Puppy clips', asy
     const label = button.getAttribute('aria-label');
     button.click();
     const video = $('#jerryLegacyClip');
-    const updated = label === 'Bath' || label === 'Bubbles';
-    const expected = updated
-      ? 'assets/videos/puppy/Puppy_' + label + '_Bathroom_4s.mp4'
-      : 'assets/videos/puppy/Jerry_Puppy_Bathroom_' + label + '.mp4';
-    await new Promise(resolve => setImmediate(resolve));
-    if (!updated) assert.equal(downloaded, expected);
-    assert.equal(video.getAttribute('src'), updated ? expected : 'blob:bathroom');
-    if (updated) assert.equal(video.muted, false);
+    const expected = 'assets/videos/puppy/Puppy_' + label + '_Bathroom_4s.mp4';
+    assert.equal(video.getAttribute('src'), expected);
+    assert.equal(video.muted, false);
+    assert($('#jerryActionStatus').hidden);
     assert.equal(video.loop, false);
     assert(fs.existsSync(expected));
     assert(buttons.every(button => button.disabled));
@@ -309,6 +298,7 @@ test('Puppy 2D room controls use distinct video slots and preserve the shared co
   const original = $('.scene-actions');
   const markup = [...original.children].map(button => button.outerHTML).join('');
   const clips = {
+    'puppy-garden-house': 'Puppy_House_Garden_4s.mp4',
     'puppy-bedroom-dress': 'Puppy_Dress_Bedroom_4s_DeepCrop.mp4',
     'puppy-bedroom-jump': 'Puppy_Jump_Bedroom_4s_DeepCrop.mp4',
     'puppy-bedroom-cuddle': 'Puppy_Cuddle_Bedroom_4s.mp4',
