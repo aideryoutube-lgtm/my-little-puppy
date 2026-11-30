@@ -299,6 +299,10 @@ test('Puppy 2D room controls use distinct video slots and preserve the shared co
   const markup = [...original.children].map(button => button.outerHTML).join('');
   const clips = {
     'puppy-garden-house': 'Puppy_House_Garden_4s.mp4',
+    'puppy-garden-run': 'Puppy_Run_Garden_4s.mp4',
+    'puppy-garden-ball': 'Puppy_Ball_Garden_4s.mp4',
+    'puppy-garden-walk': 'Puppy_Walk_Garden_4s.mp4',
+    'puppy-garden-explore': 'Puppy_Explore_Garden_4s.mp4',
     'puppy-bedroom-dress': 'Puppy_Dress_Bedroom_4s_DeepCrop.mp4',
     'puppy-bedroom-jump': 'Puppy_Jump_Bedroom_4s_DeepCrop.mp4',
     'puppy-bedroom-cuddle': 'Puppy_Cuddle_Bedroom_4s.mp4',
@@ -312,7 +316,7 @@ test('Puppy 2D room controls use distinct video slots and preserve the shared co
   const rooms = {
     bedroom: ['Sleep', 'Play', 'Dress', 'Jump', 'Cuddle'],
     kitchen: ['Feed', 'Drink', 'Treat', 'Cook', 'Cookie', 'Snack'],
-    garden: ['House', 'Run', 'Fetch', 'Dig', 'Explore']
+    garden: ['House', 'Run', 'Ball', 'Walk', 'Explore']
   };
   for (const [room, labels] of Object.entries(rooms)) {
     click('[data-room="' + room + '"]');

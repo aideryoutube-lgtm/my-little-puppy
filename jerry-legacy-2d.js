@@ -98,10 +98,10 @@
     ],
     garden: [
       { id: 'puppy-garden-house', label: 'House', icon: '🏠', file: 'Puppy_House_Garden_4s.mp4' },
-      { id: 'puppy-garden-run', label: 'Run', icon: '💨', file: null },
-      { id: 'puppy-garden-fetch', label: 'Fetch', icon: '🎾', file: null },
-      { id: 'puppy-garden-dig', label: 'Dig', icon: '🐾', file: null },
-      { id: 'puppy-garden-explore', label: 'Explore', icon: '🔎', file: null }
+      { id: 'puppy-garden-run', label: 'Run', icon: '💨', file: 'Puppy_Run_Garden_4s.mp4' },
+      { id: 'puppy-garden-ball', label: 'Ball', icon: '🎾', file: 'Puppy_Ball_Garden_4s.mp4', babyName: 'fetch' },
+      { id: 'puppy-garden-walk', label: 'Walk', icon: '🐾', file: 'Puppy_Walk_Garden_4s.mp4', babyName: 'dig' },
+      { id: 'puppy-garden-explore', label: 'Explore', icon: '🔎', file: 'Puppy_Explore_Garden_4s.mp4' }
     ]
   };
   const roomPanels = { Baby: {}, Puppy: {}, Adult: {} };
@@ -109,11 +109,9 @@
   for (const [room, actions] of Object.entries(puppyActions)) {
     babyActions[room] = actions.map(action => {
       if (action.control === 'sleep') return action;
-      const name = action.control === 'ball' ? 'play' : action.label.toLowerCase();
+      const name = action.control === 'ball' ? 'play' : (action.babyName ?? action.label.toLowerCase());
       return {
         ...action,
-        ...(room === 'garden' && name === 'fetch' ? { label: 'Ball' } : {}),
-        ...(room === 'garden' && name === 'dig' ? { label: 'Walk' } : {}),
         ...(name === 'feed' ? { control: 'food' } : {}),
         id: 'baby-' + room + '-' + name,
         name,
