@@ -122,8 +122,10 @@
   }
   const adultActions = {
     kitchen: [
-      ...Array.from(buttons, button => ({ control: button.id })),
-      { id: 'adult-kitchen-cookie', label: 'Cookie', icon: '🍪', unavailable: true },
+      { control: 'food', name: 'feed', file: 'Adult_Feed_Kitchen_4s.mp4' },
+      { id: 'adult-kitchen-drink', label: 'Drink', icon: '💧', file: 'Adult_Drink_Kitchen_4s.mp4' },
+      { id: 'adult-kitchen-treat', label: 'Treat', icon: '🦴', file: 'Adult_Treat_Kitchen_4s.mp4' },
+      { id: 'adult-kitchen-cook', label: 'Cook', icon: '🍳', file: 'Adult_Cook_Kitchen_4s.mp4' },
       { id: 'adult-kitchen-snack', label: 'Snack', icon: '🥕', unavailable: true }
     ]
   };
@@ -158,7 +160,6 @@
           button.replaceChildren(bowl);
         }
         if (action.unavailable) button.dataset.unavailable = '';
-        if (stage === 'Adult' && action.control === 'home') button.dataset.adultHouse = '';
         button.addEventListener('click', () => {
           if (panel.hidden || button.disabled) return;
           if (original && (!action.name || action.file)) original.click();
@@ -189,10 +190,6 @@
         && !(visible && stage === 'Baby' && !bathroomPanel.hidden)) status.hidden = true;
     standardActions.hidden = visible || Boolean(roomPanel);
     bathroomPanel.hidden = !visible;
-    if (roomPanel === roomPanels.Adult.kitchen) {
-      const { hasHome } = window.pawtopiaWorld.snapshot();
-      roomPanel.querySelector('[data-adult-house]').setAttribute('aria-label', hasHome ? 'House — owned' : 'House');
-    }
     for (const panels of Object.values(roomPanels)) {
       for (const panel of Object.values(panels)) {
         panel.hidden = panel !== roomPanel;
@@ -227,7 +224,7 @@
     if (outcome === 'completed') {
       if (request.complete) request.complete();
       else window.pawtopiaWorld.completeAction();
-    } else if (outcome === 'error' && !request.babyRoomFile) {
+    } else if (outcome === 'error' && !request.babyRoomFile && !request.adultSlot) {
       request.complete?.(false);
     }
   }
@@ -252,7 +249,14 @@
       const puppyRoomFile = puppy2d ? slot?.file || puppyRoomFiles[room]?.[action] : undefined;
       const framedPuppyRoomClip = puppyRoomFile && (room === 'bathroom' || room === 'garden');
       const babyRoomFile = baby2d ? babySlot?.file || babyRoomFiles[room]?.[action] : undefined;
-      const file = babyRoomFile || puppyRoomFile || videos[stage]?.[action];
+      const adultSlot = is2d && stage === 'Adult'
+        ? adultActions[room]?.find(entry => (entry.id || entry.name) === action)
+        : undefined;
+      if (adultSlot?.unavailable) return true;
+      const file = adultSlot?.file || babyRoomFile || puppyRoomFile || videos[stage]?.[action];
+      if (adultSlot?.id === 'adult-kitchen-drink') {
+        complete = () => window.pawtopiaWorld.commit('water', undefined, true);
+      }
       if (babySlot?.name === 'drink' || babySlot?.name === 'cookie') {
         const type = babySlot.name === 'drink' ? 'water' : 'cookie';
         complete = () => {
@@ -267,14 +271,14 @@
         return false;
       }
       const video = document.createElement('video');
-      const request = { video, stage, room, action, complete, babyRoomFile };
+      const request = { video, stage, room, action, complete, babyRoomFile, adultSlot };
       active = request;
       scene.setAttribute('data-care-busy', '');
       buttons.forEach(button => { button.disabled = true; });
       renderActions();
       video.id = 'jerryLegacyClip';
       video.playsInline = true;
-      video.muted = !slot && !babyRoomFile && !framedPuppyRoomClip;
+      video.muted = !adultSlot && !slot && !babyRoomFile && !framedPuppyRoomClip;
       if (slot && !framedPuppyRoomClip) video.classList.add('puppy-room-action-clip');
       if (babyRoomFile && room === 'bedroom' && action !== 'sleep') {
         video.classList.add('baby-bedroom-action-clip');

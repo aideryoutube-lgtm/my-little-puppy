@@ -471,6 +471,19 @@ html[data-effects=minimal] .water-stream i,html[data-effects=minimal] #kitchenBo
 .room-garden[data-jerry-display-mode="2d"]:has(#scene[data-growth-stage="Puppy"]) [data-puppy2d-room="garden"] {
   z-index: 15;
 }
+/* The clips use the bottom 830 pixels of the artwork at 512px wide. */
+.room-canvas.room-kitchen[data-jerry-display-mode="2d"]:has(> #scene[data-growth-stage="Adult"]) {
+  aspect-ratio: 512 / 830;
+  background-image: url('./assets/rooms/Adult_Kitchen.png') !important;
+  background-size: cover !important;
+  background-position: center bottom !important;
+}
+.room-kitchen[data-jerry-display-mode="2d"] #scene[data-growth-stage="Adult"] #roomJerry {
+  display: none;
+}
+.room-kitchen[data-jerry-display-mode="2d"] [data-adult2d-room="kitchen"] {
+  z-index: 15;
+}
 [data-jerry-display-mode="2d"] #scene #roomJerry[data-stage="Adult"] { --sprite-scale: 1.7; }
 @media (max-width: 350px) {
   #roomNav button { min-width: 0; }

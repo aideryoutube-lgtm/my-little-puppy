@@ -518,7 +518,7 @@ for (const [room, label, file, expected] of newBabyClips) {
 }
 
 
-for (const [stage, xp] of [['baby', 0], ['puppy', 100], ['adult', 300]]) {
+for (const [stage, xp] of [['baby', 0], ['puppy', 100]]) {
   test(stage + ' Kitchen ends with Cookie and Carrot Snack in 2D only', t => {
     const { $, click } = setup(t, xp);
     click('[data-room="kitchen"]');
@@ -535,10 +535,6 @@ for (const [stage, xp] of [['baby', 0], ['puppy', 100], ['adult', 300]]) {
       assert.match($('#jerryLegacyClip').getAttribute('src'), /Baby_Snack_Kitchen_4s_DeepCrop\.mp4$/);
     } else {
       assert.equal($('#jerryLegacyClip'), null);
-    }
-    if (stage === 'adult') {
-      panel.querySelector('[aria-label="Feed"]').click();
-      assert.match($('#jerryLegacyClip').getAttribute('src'), /adult\/Jerry_Adult_Feed\.mp4$/);
     }
     click('[data-jerry-mode="3d"]');
     assert(panel.hidden);
@@ -572,15 +568,14 @@ for (const [stage, xp] of [['baby', 0], ['puppy', 100], ['adult', 300]]) {
     assert.equal(icon.getAttribute('src'), 'assets/rooms/kitchen-water-bowl.svg');
     assert(fs.existsSync(icon.getAttribute('src')));
     assert.equal(icon.alt, '');
-    if (stage !== 'adult') assert.equal(next.textContent, '💧');
-    else assert.equal(next.textContent, '💤');
+    assert.equal(next.textContent, '💧');
 
     feed.click();
     const clip = $('#jerryLegacyClip');
     const files = {
       baby: 'Baby_Feed_Kitchen_4s.mp4',
       puppy: 'Puppy_Feed_Kitchen_4s_Cropped.mp4',
-      adult: 'Jerry_Adult_Feed.mp4'
+      adult: 'Adult_Feed_Kitchen_4s.mp4'
     };
     assert.equal(clip.getAttribute('src'), 'assets/videos/' + stage + '/' + files[stage]);
     click('[data-jerry-mode="3d"]');
@@ -588,6 +583,50 @@ for (const [stage, xp] of [['baby', 0], ['puppy', 100], ['adult', 300]]) {
     assert.equal($('#food').textContent, '🍖');
   });
 }
+
+test('Adult Kitchen plays each clip with sound and rewards only successful completion', t => {
+  const { w, $, click, save } = setup(t, 300);
+  click('[data-room="kitchen"]');
+  const panel = $('[data-adult2d-room="kitchen"]');
+  const actions = [...panel.children];
+  assert.deepEqual(actions.map(button => button.getAttribute('aria-label')),
+    ['Feed', 'Drink', 'Treat', 'Cook', 'Snack']);
+  assert.equal(actions[4].textContent, '🥕');
+  assert.equal(actions[4].disabled, true);
+  assert(fs.existsSync('assets/rooms/Adult_Kitchen.png'));
+
+  for (const [index, name] of ['Feed', 'Drink', 'Treat', 'Cook'].entries()) {
+    const before = save();
+    actions[index].click();
+    const video = $('#jerryLegacyClip');
+    const file = 'assets/videos/adult/Adult_' + name + '_Kitchen_4s.mp4';
+    assert.equal(video.getAttribute('src'), file);
+    assert(fs.existsSync(file));
+    assert.equal(video.muted, false);
+    assert(actions.every(button => button.disabled));
+    actions[(index + 1) % 4].click();
+    assert.equal($('#jerryLegacyClip'), video);
+    assert.equal(save().xp, before.xp);
+
+    video.dispatchEvent(new w.Event('playing'));
+    assert($('#jerryVideoLayer').classList.contains('is-playing'));
+    video.dispatchEvent(new w.Event('ended'));
+    video.dispatchEvent(new w.Event('ended'));
+    assert.equal($('#jerryLegacyClip'), null);
+    assert(!$('#jerryVideoLayer').classList.contains('is-playing'));
+    assert.equal(save().xp, before.xp + 10);
+    assert.equal(save().coins, before.coins);
+    assert.equal(save().world.room, 'kitchen');
+    assert.equal(save().growthStage, 'Adult');
+    assert.equal($('#jerryActionStatus').hidden, true);
+  }
+
+  const before = save();
+  actions[0].click();
+  $('#jerryLegacyClip').dispatchEvent(new w.Event('error'));
+  assert.deepEqual(save(), before);
+  assert.equal(actions[0].disabled, false);
+});
 
 const xpRooms = ['living','kitchen','bedroom','bathroom','garden'];
 for (const [stage,xp] of [['Baby',0],['Puppy',100],['Adult',300]]) {
