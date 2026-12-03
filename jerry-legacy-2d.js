@@ -121,12 +121,19 @@
     });
   }
   const adultActions = {
+    bedroom: [
+      { control: 'sleep', name: 'sleep', file: 'Adult_Sleep_Bedroom_4s.mp4' },
+      { control: 'ball', name: 'play', file: 'Adult_Play_Bedroom_4s.mp4' },
+      { control: 'dress', name: 'dress', file: 'Adult_Dress_Bedroom_4s.mp4' },
+      { id: 'adult-bedroom-jump', label: 'Jump', icon: '⬆️', file: 'Adult_Jump_Bedroom_4s.mp4' },
+      { id: 'adult-bedroom-cuddle', label: 'Cuddle', icon: '🤗', name: 'touch' }
+    ],
     kitchen: [
       { control: 'food', name: 'feed', file: 'Adult_Feed_Kitchen_4s.mp4' },
       { id: 'adult-kitchen-drink', label: 'Drink', icon: '💧', file: 'Adult_Drink_Kitchen_4s.mp4' },
       { id: 'adult-kitchen-treat', label: 'Treat', icon: '🦴', file: 'Adult_Treat_Kitchen_4s.mp4' },
       { id: 'adult-kitchen-cook', label: 'Cook', icon: '🍳', file: 'Adult_Cook_Kitchen_4s.mp4' },
-      { id: 'adult-kitchen-snack', label: 'Snack', icon: '🥕', unavailable: true }
+      { id: 'adult-kitchen-snack', label: 'Snack', icon: '🥕', file: 'Adult_Snack_Kitchen_4s.mp4' }
     ]
   };
 
@@ -163,6 +170,8 @@
         button.addEventListener('click', () => {
           if (panel.hidden || button.disabled) return;
           if (original && (!action.name || action.file)) original.click();
+          else if (stage === 'Adult' && room === 'bedroom' && action.name === 'touch') window.pawtopiaWorld.action('touch');
+          else if (stage === 'Adult' && room === 'bedroom' && action.id === 'adult-bedroom-jump') window.pawtopiaWorld.playBedroomActivity(action.id);
           else if (stage === 'Baby' && room === 'bedroom' && (action.name === 'jump' || action.name === 'cuddle')) {
             window.pawtopiaWorld.playBedroomActivity(action.id);
           } else window.pawtopiaJerryVideo.play(action.id);

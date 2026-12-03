@@ -484,6 +484,20 @@ html[data-effects=minimal] .water-stream i,html[data-effects=minimal] #kitchenBo
 .room-kitchen[data-jerry-display-mode="2d"] [data-adult2d-room="kitchen"] {
   z-index: 15;
 }
+/* Bedroom videos share the bottom-aligned 512 x 804 framing. */
+.room-canvas.room-bedroom[data-jerry-display-mode="2d"]:has(> #scene[data-growth-stage="Adult"]) {
+  aspect-ratio: 512 / 804;
+  background-image: url('./assets/rooms/Adult_Bedroom.png');
+  background-size: cover;
+  background-position: center bottom;
+  background-blend-mode: normal;
+}
+.room-bedroom[data-jerry-display-mode="2d"] #scene[data-growth-stage="Adult"] #roomJerry {
+  display: none;
+}
+.room-bedroom[data-jerry-display-mode="2d"] [data-adult2d-room="bedroom"] {
+  z-index: 15;
+}
 [data-jerry-display-mode="2d"] #scene #roomJerry[data-stage="Adult"] { --sprite-scale: 1.7; }
 @media (max-width: 350px) {
   #roomNav button { min-width: 0; }

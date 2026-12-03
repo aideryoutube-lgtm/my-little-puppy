@@ -374,11 +374,13 @@ test('Puppy 2D room controls use distinct video slots and preserve the shared co
 });
 
 for (const [stage, xp] of [['Adult', 300]]) {
-  test(stage + ' keeps the standard controls in Bedroom and Garden', t => {
+  test(stage + ' keeps standard controls in Garden and 3D Bedroom', t => {
     const { $, click } = setup(t, xp);
     for (const room of ['bedroom', 'garden']) {
       click('[data-room="' + room + '"]');
+      if (room === 'bedroom') click('[data-jerry-mode="3d"]');
       assert(!$('.scene-actions').hidden);
+      if (room === 'bedroom') click('[data-jerry-mode="2d"]');
       assert($('[data-puppy2d-room="' + room + '"]').hidden);
     }
   });
@@ -592,10 +594,10 @@ test('Adult Kitchen plays each clip with sound and rewards only successful compl
   assert.deepEqual(actions.map(button => button.getAttribute('aria-label')),
     ['Feed', 'Drink', 'Treat', 'Cook', 'Snack']);
   assert.equal(actions[4].textContent, '🥕');
-  assert.equal(actions[4].disabled, true);
+  assert.equal(actions[4].disabled, false);
   assert(fs.existsSync('assets/rooms/Adult_Kitchen.png'));
 
-  for (const [index, name] of ['Feed', 'Drink', 'Treat', 'Cook'].entries()) {
+  for (const [index, name] of ['Feed', 'Drink', 'Treat', 'Cook', 'Snack'].entries()) {
     const before = save();
     actions[index].click();
     const video = $('#jerryLegacyClip');
@@ -604,7 +606,7 @@ test('Adult Kitchen plays each clip with sound and rewards only successful compl
     assert(fs.existsSync(file));
     assert.equal(video.muted, false);
     assert(actions.every(button => button.disabled));
-    actions[(index + 1) % 4].click();
+    actions[(index + 1) % 5].click();
     assert.equal($('#jerryLegacyClip'), video);
     assert.equal(save().xp, before.xp);
 
@@ -626,6 +628,40 @@ test('Adult Kitchen plays each clip with sound and rewards only successful compl
   $('#jerryLegacyClip').dispatchEvent(new w.Event('error'));
   assert.deepEqual(save(), before);
   assert.equal(actions[0].disabled, false);
+});
+
+test('Adult Bedroom uses four new clips and keeps Cuddle on existing touch video', t => {
+  const { w, $, click, save } = setup(t, 300);
+  click('[data-room="bedroom"]');
+  const panel = $('[data-adult2d-room="bedroom"]');
+  assert(!panel.hidden);
+  const actions = [...panel.children];
+  assert.deepEqual(actions.map(b => b.getAttribute('aria-label')), ['Sleep','Play','Dress','Jump','Cuddle']);
+  assert(fs.existsSync('assets/rooms/Adult_Bedroom.png'));
+  for (const [i, name] of ['Sleep','Play','Dress','Jump','Cuddle'].entries()) {
+    const before = save();
+    actions[i].click();
+    const video = $('#jerryLegacyClip');
+    const file = 'assets/videos/adult/' + (name === 'Cuddle' ? 'Jerry_Adult_Touch_Happy.mp4' : 'Adult_' + name + '_Bedroom_4s.mp4');
+    assert.equal(video.getAttribute('src'), file);
+    assert(fs.existsSync(file));
+    if (name !== 'Cuddle') assert.equal(video.muted, false);
+    assert(actions.every(b => b.disabled));
+    actions[(i+1)%5].click();
+    assert.equal($('#jerryLegacyClip'), video);
+    assert.equal(save().xp, before.xp);
+    video.dispatchEvent(new w.Event('playing'));
+    assert($('#jerryVideoLayer').classList.contains('is-playing'));
+    video.dispatchEvent(new w.Event('ended'));
+    video.dispatchEvent(new w.Event('ended'));
+    assert.equal($('#jerryLegacyClip'), null);
+    assert.equal(save().xp, before.xp + 10);
+    assert.equal(save().coins, before.coins);
+    assert.equal(save().world.room, 'bedroom');
+    assert.equal(save().growthStage, 'Adult');
+  }
+  click('[data-jerry-mode="3d"]');
+  assert(panel.hidden);
 });
 
 const xpRooms = ['living','kitchen','bedroom','bathroom','garden'];
