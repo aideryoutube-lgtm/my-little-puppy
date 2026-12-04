@@ -121,12 +121,17 @@
     });
   }
   const adultActions = {
+    bathroom: [
+      { name: 'bath', file: 'Adult_Bath_Bathroom_4s.mp4' },
+      { name: 'bubbles', file: 'Adult_Bubbles_Bathroom_4s.mp4' },
+      { name: 'brush', file: 'Adult_Brush_Bathroom_4s.mp4' }
+    ],
     bedroom: [
       { control: 'sleep', name: 'sleep', file: 'Adult_Sleep_Bedroom_4s.mp4' },
       { control: 'ball', name: 'play', file: 'Adult_Play_Bedroom_4s.mp4' },
       { control: 'dress', name: 'dress', file: 'Adult_Dress_Bedroom_4s.mp4' },
       { id: 'adult-bedroom-jump', label: 'Jump', icon: '⬆️', file: 'Adult_Jump_Bedroom_4s.mp4' },
-      { id: 'adult-bedroom-cuddle', label: 'Cuddle', icon: '🤗', name: 'touch' }
+      { id: 'adult-bedroom-cuddle', label: 'Cuddle', icon: '🤗', name: 'touch', file: 'Adult_Cuddle_Bedroom_4s.mp4' }
     ],
     kitchen: [
       { control: 'food', name: 'feed', file: 'Adult_Feed_Kitchen_4s.mp4' },
@@ -139,6 +144,7 @@
 
   for (const [stage, rooms] of Object.entries({ Baby: babyActions, Puppy: puppyActions, Adult: adultActions })) {
     for (const [room, actions] of Object.entries(rooms)) {
+      if (stage === 'Adult' && room === 'bathroom') continue;
       const panel = document.createElement('nav');
       panel.className = 'scene-actions';
       panel.dataset[stage.toLowerCase() + '2dRoom'] = room;
@@ -208,7 +214,7 @@
       }
     }
     for (const [index, button] of Array.from(bathroomPanel.children).entries()) {
-      button.disabled = Boolean(active) || (Boolean(bathroomActions[index][2]) && !puppy && stage !== 'Baby');
+      button.disabled = Boolean(active) || (Boolean(bathroomActions[index][2]) && !puppy && stage !== 'Baby' && !(stage === 'Adult' && index < 3));
     }
   }
 
@@ -259,7 +265,7 @@
       const framedPuppyRoomClip = puppyRoomFile && (room === 'bathroom' || room === 'garden');
       const babyRoomFile = baby2d ? babySlot?.file || babyRoomFiles[room]?.[action] : undefined;
       const adultSlot = is2d && stage === 'Adult'
-        ? adultActions[room]?.find(entry => (entry.id || entry.name) === action)
+        ? adultActions[room]?.find(entry => (entry.id || entry.name) === action || (room === 'bedroom' && entry.name === 'touch' && action === 'touch'))
         : undefined;
       if (adultSlot?.unavailable) return true;
       const file = adultSlot?.file || babyRoomFile || puppyRoomFile || videos[stage]?.[action];

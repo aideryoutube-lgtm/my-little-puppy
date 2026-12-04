@@ -503,3 +503,14 @@ html[data-effects=minimal] .water-stream i,html[data-effects=minimal] #kitchenBo
   #roomNav button { min-width: 0; }
   #roomNav small { overflow-wrap: anywhere; }
 }
+
+/* Adult Bathroom uses the same bottom-aligned framing as its original clips. */
+.room-canvas.room-bathroom[data-jerry-display-mode="2d"]:has(> #scene[data-growth-stage="Adult"]) {
+  aspect-ratio: 512 / 830;
+  background-image: url('./assets/rooms/Adult_Bathroom.png');
+  background-size: cover;
+  background-position: center bottom;
+  background-blend-mode: normal;
+}
+.room-bathroom[data-jerry-display-mode="2d"] #scene[data-growth-stage="Adult"] #roomJerry { display: none; }
+.room-bathroom[data-jerry-display-mode="2d"]:has(#scene[data-growth-stage="Adult"]) #bathroom2dActions { z-index: 15; }

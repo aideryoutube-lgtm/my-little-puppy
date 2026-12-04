@@ -184,23 +184,6 @@ test('only 2D Bathroom shows the five icon controls and routes Puppy clips', t =
   assert.equal($('#jerryLegacyClip').getAttribute('src'), 'assets/videos/silent/puppy/Jerry_Puppy_Bath.mp4');
 });
 
-for (const [stage, xp] of [['Adult', 300]]) {
-  test(stage + ' Bathroom keeps Bath and disables the four Puppy actions', t => {
-    const { $, click } = setup(t, xp);
-    click('[data-room="bathroom"]');
-    const [bath, ...puppyActions] = $('#bathroom2dActions').children;
-    assert(!bath.disabled);
-    for (const button of puppyActions) {
-      assert(button.disabled);
-      button.click();
-      assert.equal($('#jerryLegacyClip'), null);
-    }
-    bath.click();
-    assert.match($('#jerryLegacyClip').getAttribute('src'),
-      new RegExp('/' + stage.toLowerCase() + '/Jerry_' + stage + '_Bath\\.mp4$'));
-  });
-}
-
 test('3D models follow the current stage and ignore a previous model’s load event', async t => {
   const { w, $, click } = setup(t, 299, '3d');
   const scene = $('#scene');
@@ -630,7 +613,7 @@ test('Adult Kitchen plays each clip with sound and rewards only successful compl
   assert.equal(actions[0].disabled, false);
 });
 
-test('Adult Bedroom uses four new clips and keeps Cuddle on existing touch video', t => {
+test('Adult Bedroom uses five room-specific clips', t => {
   const { w, $, click, save } = setup(t, 300);
   click('[data-room="bedroom"]');
   const panel = $('[data-adult2d-room="bedroom"]');
@@ -642,10 +625,10 @@ test('Adult Bedroom uses four new clips and keeps Cuddle on existing touch video
     const before = save();
     actions[i].click();
     const video = $('#jerryLegacyClip');
-    const file = 'assets/videos/adult/' + (name === 'Cuddle' ? 'Jerry_Adult_Touch_Happy.mp4' : 'Adult_' + name + '_Bedroom_4s.mp4');
+    const file = 'assets/videos/adult/' + ('Adult_' + name + '_Bedroom_4s.mp4');
     assert.equal(video.getAttribute('src'), file);
     assert(fs.existsSync(file));
-    if (name !== 'Cuddle') assert.equal(video.muted, false);
+    assert.equal(video.muted, false);
     assert(actions.every(b => b.disabled));
     actions[(i+1)%5].click();
     assert.equal($('#jerryLegacyClip'), video);
@@ -715,3 +698,37 @@ for (const [stage,xp] of [['Baby',0],['Puppy',100],['Adult',300]]) {
     });
   }
 }
+
+test('Adult Bathroom uses three original sound clips and retains disabled Dry and Mirror', t => {
+  const { w, $, click, save } = setup(t, 300);
+  click('[data-room="bathroom"]');
+  const panel = $('#bathroom2dActions');
+  assert(!panel.hidden);
+  const actions = [...panel.children];
+  assert.deepEqual(actions.map(b => b.getAttribute('aria-label')), ['Bath','Bubbles','Brush','Dry','Mirror']);
+  assert(fs.existsSync('assets/rooms/Adult_Bathroom.png'));
+  assert(actions[3].disabled && actions[4].disabled);
+  for (const [i, name] of ['Bath','Bubbles','Brush'].entries()) {
+    const before = save();
+    actions[i].click();
+    const video = $('#jerryLegacyClip');
+    const file = 'assets/videos/adult/Adult_' + name + '_Bathroom_4s.mp4';
+    assert.equal(video.getAttribute('src'), file);
+    assert(fs.existsSync(file));
+    assert.equal(video.muted, false);
+    assert(actions.every(b => b.disabled));
+    actions[(i+1)%3].click();
+    assert.equal($('#jerryLegacyClip'), video);
+    assert.equal(save().xp, before.xp);
+    video.dispatchEvent(new w.Event('playing'));
+    video.dispatchEvent(new w.Event('ended'));
+    video.dispatchEvent(new w.Event('ended'));
+    assert.equal($('#jerryLegacyClip'), null);
+    assert.equal(save().xp, before.xp + 10);
+    assert.equal(save().coins, before.coins);
+    assert.equal(save().world.room, 'bathroom');
+    assert.equal(save().growthStage, 'Adult');
+  }
+  click('[data-jerry-mode="3d"]');
+  assert(panel.hidden);
+});
