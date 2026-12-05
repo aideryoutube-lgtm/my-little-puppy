@@ -514,3 +514,14 @@ html[data-effects=minimal] .water-stream i,html[data-effects=minimal] #kitchenBo
 }
 .room-bathroom[data-jerry-display-mode="2d"] #scene[data-growth-stage="Adult"] #roomJerry { display: none; }
 .room-bathroom[data-jerry-display-mode="2d"]:has(#scene[data-growth-stage="Adult"]) #bathroom2dActions { z-index: 15; }
+
+/* Adult Garden 2D: original reference, aligned with the bottom-cropped 512 x 830 clips. */
+.room-canvas.room-garden[data-jerry-display-mode="2d"]:has(> #scene[data-growth-stage="Adult"]) {
+  aspect-ratio: 512 / 830;
+  background-image: url('./assets/rooms/Adult_Garden.png');
+  background-size: cover;
+  background-position: center bottom;
+  background-blend-mode: normal;
+}
+.room-garden[data-jerry-display-mode="2d"] #scene[data-growth-stage="Adult"] #roomJerry { display: none; }
+.room-garden[data-jerry-display-mode="2d"]:has(#scene[data-growth-stage="Adult"]) [data-adult2d-room="garden"] { z-index: 15; }

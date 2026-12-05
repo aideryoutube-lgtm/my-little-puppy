@@ -357,13 +357,13 @@ test('Puppy 2D room controls use distinct video slots and preserve the shared co
 });
 
 for (const [stage, xp] of [['Adult', 300]]) {
-  test(stage + ' keeps standard controls in Garden and 3D Bedroom', t => {
+  test(stage + ' keeps standard controls in 3D Garden and Bedroom', t => {
     const { $, click } = setup(t, xp);
     for (const room of ['bedroom', 'garden']) {
       click('[data-room="' + room + '"]');
-      if (room === 'bedroom') click('[data-jerry-mode="3d"]');
+      click('[data-jerry-mode="3d"]');
       assert(!$('.scene-actions').hidden);
-      if (room === 'bedroom') click('[data-jerry-mode="2d"]');
+      click('[data-jerry-mode="2d"]');
       assert($('[data-puppy2d-room="' + room + '"]').hidden);
     }
   });
@@ -699,7 +699,7 @@ for (const [stage,xp] of [['Baby',0],['Puppy',100],['Adult',300]]) {
   }
 }
 
-test('Adult Bathroom uses three original sound clips and retains disabled Dry and Mirror', t => {
+test('Adult Bathroom uses five original sound clips', t => {
   const { w, $, click, save } = setup(t, 300);
   click('[data-room="bathroom"]');
   const panel = $('#bathroom2dActions');
@@ -707,8 +707,8 @@ test('Adult Bathroom uses three original sound clips and retains disabled Dry an
   const actions = [...panel.children];
   assert.deepEqual(actions.map(b => b.getAttribute('aria-label')), ['Bath','Bubbles','Brush','Dry','Mirror']);
   assert(fs.existsSync('assets/rooms/Adult_Bathroom.png'));
-  assert(actions[3].disabled && actions[4].disabled);
-  for (const [i, name] of ['Bath','Bubbles','Brush'].entries()) {
+  assert(actions.every(b => !b.disabled));
+  for (const [i, name] of ['Bath','Bubbles','Brush','Dry','Mirror'].entries()) {
     const before = save();
     actions[i].click();
     const video = $('#jerryLegacyClip');
@@ -717,7 +717,7 @@ test('Adult Bathroom uses three original sound clips and retains disabled Dry an
     assert(fs.existsSync(file));
     assert.equal(video.muted, false);
     assert(actions.every(b => b.disabled));
-    actions[(i+1)%3].click();
+    actions[(i+1)%5].click();
     assert.equal($('#jerryLegacyClip'), video);
     assert.equal(save().xp, before.xp);
     video.dispatchEvent(new w.Event('playing'));
@@ -731,4 +731,43 @@ test('Adult Bathroom uses three original sound clips and retains disabled Dry an
   }
   click('[data-jerry-mode="3d"]');
   assert(panel.hidden);
+});
+
+test('Adult Garden preserves five slots, original audio, and rewards only completed new clips', t => {
+  const { w, $, click, save } = setup(t, 300);
+  click('[data-room="garden"]');
+  const panel = $('[data-adult2d-room="garden"]');
+  const actions = [...panel.children];
+  assert(!panel.hidden);
+  assert.deepEqual(actions.map(b => b.getAttribute('aria-label')), ['House','Run','Ball','Walk','Explore']);
+  assert(fs.existsSync('assets/rooms/Adult_Garden.png'));
+  assert(actions[3].disabled && actions[4].disabled);
+  for (const [i, name] of ['House','Run'].entries()) {
+    const before = save();
+    actions[i].click();
+    const video = $('#jerryLegacyClip');
+    const file = 'assets/videos/adult/Adult_' + name + '_Garden_4s.mp4';
+    assert.equal(video.getAttribute('src'), file);
+    assert(fs.existsSync(file));
+    assert.equal(video.muted, false);
+    assert(actions.every(b => b.disabled));
+    actions[1-i].click();
+    assert.equal($('#jerryLegacyClip'), video);
+    assert.equal(save().xp, before.xp);
+    video.dispatchEvent(new w.Event('playing'));
+    assert($('#jerryVideoLayer').classList.contains('is-playing'));
+    video.dispatchEvent(new w.Event('ended'));
+    video.dispatchEvent(new w.Event('ended'));
+    assert.equal($('#jerryLegacyClip'), null);
+    assert.equal(save().xp, before.xp + 10);
+    assert.equal(save().coins, before.coins);
+    assert.equal(save().world.room, 'garden');
+  }
+  const before = save().xp;
+  actions[0].click();
+  const stale = $('#jerryLegacyClip');
+  click('[data-jerry-mode="3d"]');
+  assert(panel.hidden);
+  stale.dispatchEvent(new w.Event('ended'));
+  assert.equal(save().xp, before);
 });
