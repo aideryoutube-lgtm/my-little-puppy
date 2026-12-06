@@ -741,8 +741,8 @@ test('Adult Garden preserves five slots, original audio, and rewards only comple
   assert(!panel.hidden);
   assert.deepEqual(actions.map(b => b.getAttribute('aria-label')), ['House','Run','Ball','Walk','Explore']);
   assert(fs.existsSync('assets/rooms/Adult_Garden.png'));
-  assert(actions[3].disabled && actions[4].disabled);
-  for (const [i, name] of ['House','Run'].entries()) {
+  assert(actions.every(b => !b.disabled));
+  for (const [i, name] of ['House','Run','Ball','Walk','Explore'].entries()) {
     const before = save();
     actions[i].click();
     const video = $('#jerryLegacyClip');
@@ -751,7 +751,7 @@ test('Adult Garden preserves five slots, original audio, and rewards only comple
     assert(fs.existsSync(file));
     assert.equal(video.muted, false);
     assert(actions.every(b => b.disabled));
-    actions[1-i].click();
+    actions[(i+1)%5].click();
     assert.equal($('#jerryLegacyClip'), video);
     assert.equal(save().xp, before.xp);
     video.dispatchEvent(new w.Event('playing'));

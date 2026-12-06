@@ -131,9 +131,9 @@
     garden: [
       { id: 'adult-garden-house', label: 'House', icon: '🏠', file: 'Adult_House_Garden_4s.mp4' },
       { id: 'adult-garden-run', label: 'Run', icon: '💨', file: 'Adult_Run_Garden_4s.mp4' },
-      { id: 'adult-garden-ball', label: 'Ball', icon: '🎾', control: 'ball' },
-      { id: 'adult-garden-walk', label: 'Walk', icon: '🐾', unavailable: true },
-      { id: 'adult-garden-explore', label: 'Explore', icon: '🔎', unavailable: true }
+      { id: 'adult-garden-ball', label: 'Ball', icon: '🎾', file: 'Adult_Ball_Garden_4s.mp4' },
+      { id: 'adult-garden-walk', label: 'Walk', icon: '🐾', file: 'Adult_Walk_Garden_4s.mp4' },
+      { id: 'adult-garden-explore', label: 'Explore', icon: '🔎', file: 'Adult_Explore_Garden_4s.mp4' }
     ],
     bedroom: [
       { control: 'sleep', name: 'sleep', file: 'Adult_Sleep_Bedroom_4s.mp4' },
