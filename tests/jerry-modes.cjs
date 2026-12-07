@@ -292,7 +292,9 @@ test('Puppy 2D room controls use distinct video slots and preserve the shared co
     'puppy-kitchen-feed': 'Puppy_Feed_Kitchen_4s_Cropped.mp4',
     'puppy-kitchen-drink': 'Puppy_Drink_Kitchen_4s_DeepCrop.mp4',
     'puppy-kitchen-treat': 'Puppy_Treat_Kitchen_4s_DeepCrop.mp4',
-    'puppy-kitchen-cook': 'Puppy_Cook_Kitchen_4s_DeepCrop.mp4'
+    'puppy-kitchen-cook': 'Puppy_Cook_Kitchen_4s_DeepCrop.mp4',
+    'puppy-kitchen-cookie': 'Puppy_Cookie_Kitchen_4s.mp4',
+    'puppy-kitchen-snack': 'Puppy_Snack_Kitchen_4s.mp4'
   };
   const slots = new Set();
   w.fetch = () => assert.fail('An unfilled video slot must not request a clip');
@@ -314,10 +316,7 @@ test('Puppy 2D room controls use distinct video slots and preserve the shared co
       assert.equal(button.id, 'puppy-' + room + '-' + button.getAttribute('aria-label').toLowerCase());
       slots.add(button.id);
       button.click();
-      if (button.id === 'puppy-kitchen-cookie') {
-        assert(button.disabled);
-        assert($('#jerryActionStatus').hidden);
-      } else if (clips[button.id]) {
+      if (clips[button.id]) {
         const video = $('#jerryLegacyClip');
         const source = 'assets/videos/puppy/' + clips[button.id];
         assert(fs.existsSync(source));
@@ -409,14 +408,6 @@ test('Baby 2D keeps room icons and uses Ball and Walk labels in Garden', t => {
     } else {
       assert.deepEqual(labels, labelsAndIcons(puppy.children));
     }
-    const before = save();
-    for (const button of baby.querySelectorAll('button[id]')) {
-      if (room !== 'kitchen' || ['Feed', 'Drink', 'Cookie', 'Snack'].includes(button.getAttribute('aria-label'))) continue;
-      button.click();
-      assert.equal($('#jerryLegacyClip'), null);
-      assert.equal($('#jerryActionStatus').textContent, 'Coming soon');
-      assert.deepEqual(save(), before);
-    }
     click('[data-jerry-mode="3d"]');
     assert(baby.hidden && !standard.hidden);
     click('[data-jerry-mode="2d"]');
@@ -449,6 +440,8 @@ const newBabyClips = [
   ['kitchen', 'Feed', 'Baby_Feed_Kitchen_4s.mp4', { hunger: 80, feedCount: 1, xp: 10 }],
   ['kitchen', 'Drink', 'Baby_Drink_Kitchen_4s_DeepCrop.mp4', { hunger: 50, xp: 10 }],
   ['kitchen', 'Cookie', 'Baby_Cookie_Kitchen_4s.mp4', { hunger: 55, xp: 10 }],
+  ['kitchen', 'Treat', 'Baby_Treat_Kitchen_4s.mp4', { xp: 10 }],
+  ['kitchen', 'Cook', 'Baby_Cook_Kitchen_4s.mp4', { xp: 10 }],
   ['bedroom', 'Sleep', 'Baby_Sleep_Bedroom_4s.mp4', { energy: 100, xp: 10 }],
   ['bedroom', 'Play', 'Baby_Play_Bedroom_4s.mp4', { fun: 85, energy: 75, playCount: 1, xp: 10 }],
   ['bedroom', 'Dress', 'Baby_Dress_Bedroom_4s.mp4', { xp: 10 }],
@@ -514,12 +507,12 @@ for (const [stage, xp] of [['baby', 0], ['puppy', 100]]) {
     assert.equal(cookie.textContent, '🍪');
     assert.equal(carrot.getAttribute('aria-label'), 'Snack');
     assert.equal(carrot.textContent, '🥕');
-    assert.equal(cookie.disabled, stage !== 'baby');
+    assert.equal(cookie.disabled, false);
     carrot.click();
     if (stage === 'baby') {
       assert.match($('#jerryLegacyClip').getAttribute('src'), /Baby_Snack_Kitchen_4s_DeepCrop\.mp4$/);
     } else {
-      assert.equal($('#jerryLegacyClip'), null);
+      assert.match($('#jerryLegacyClip').getAttribute('src'), /Puppy_Snack_Kitchen_4s\.mp4$/);
     }
     click('[data-jerry-mode="3d"]');
     assert(panel.hidden);

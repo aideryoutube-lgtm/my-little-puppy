@@ -30,7 +30,9 @@
       feed: 'Baby_Feed_Kitchen_4s.mp4',
       drink: 'Baby_Drink_Kitchen_4s_DeepCrop.mp4',
       snack: 'Baby_Snack_Kitchen_4s_DeepCrop.mp4',
-      cookie: 'Baby_Cookie_Kitchen_4s.mp4'
+      cookie: 'Baby_Cookie_Kitchen_4s.mp4',
+      treat: 'Baby_Treat_Kitchen_4s.mp4',
+      cook: 'Baby_Cook_Kitchen_4s.mp4'
     },
     bathroom: {
       bath: 'Baby_Bath_Bathroom_4s.mp4',
@@ -93,8 +95,8 @@
       { id: 'puppy-kitchen-drink', label: 'Drink', icon: '💧', file: 'Puppy_Drink_Kitchen_4s_DeepCrop.mp4' },
       { id: 'puppy-kitchen-treat', label: 'Treat', icon: '🦴', file: 'Puppy_Treat_Kitchen_4s_DeepCrop.mp4' },
       { id: 'puppy-kitchen-cook', label: 'Cook', icon: '🍳', file: 'Puppy_Cook_Kitchen_4s_DeepCrop.mp4' },
-      { id: 'puppy-kitchen-cookie', label: 'Cookie', icon: '🍪', unavailable: true },
-      { id: 'puppy-kitchen-snack', label: 'Snack', icon: '🥕', file: null }
+      { id: 'puppy-kitchen-cookie', label: 'Cookie', icon: '🍪', file: 'Puppy_Cookie_Kitchen_4s.mp4' },
+      { id: 'puppy-kitchen-snack', label: 'Snack', icon: '🥕', file: 'Puppy_Snack_Kitchen_4s.mp4' }
     ],
     garden: [
       { id: 'puppy-garden-house', label: 'House', icon: '🏠', file: 'Puppy_House_Garden_4s.mp4' },
