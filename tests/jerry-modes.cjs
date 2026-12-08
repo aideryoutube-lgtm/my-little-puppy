@@ -764,3 +764,28 @@ test('Adult Garden preserves five slots, original audio, and rewards only comple
   stale.dispatchEvent(new w.Event('ended'));
   assert.equal(save().xp, before);
 });
+
+test('Baby fridge foods play dedicated clips, reward once and cost no coins', t => {
+  const {w,$,click,save}=setup(t,{xp:0,coins:0,hunger:0});
+  w.pawtopiaWorld.commit('room','kitchen');
+  for (const [food,clip,hunger] of [['kibble','Porridge',20],['chicken','Chicken',40],['cheese','Cheese',12],['banana','Banana',10]]) {
+    const before=save();
+    click('[data-fridge-toggle]');
+    click('[data-kitchen-feed="'+food+'"]');
+    assert.equal($('.kitchen-fridge-panel'),null);
+    const video=$('#jerryLegacyClip');
+    assert.equal(video.getAttribute('src'),'assets/videos/baby/Baby_'+clip+'_Kitchen_4s_Cropped.mp4');
+    assert(fs.existsSync(video.getAttribute('src')));
+    w.pawtopiaWorld.feed(food,undefined,true);
+    assert.equal($('#jerryLegacyClip'),video);
+    assert.equal(save().xp,before.xp);
+    video.dispatchEvent(new w.Event('playing'));
+    video.dispatchEvent(new w.Event('ended'));
+    video.dispatchEvent(new w.Event('ended'));
+    assert.equal(save().xp,before.xp+10);
+    assert.equal(save().coins,before.coins);
+    assert.equal(save().hunger,Math.min(100,before.hunger+hunger));
+    assert.equal(save().world.room,'kitchen');
+    assert.equal($('#jerryLegacyClip'),null);
+  }
+});

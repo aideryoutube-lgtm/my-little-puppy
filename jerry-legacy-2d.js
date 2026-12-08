@@ -32,7 +32,11 @@
       snack: 'Baby_Snack_Kitchen_4s_DeepCrop.mp4',
       cookie: 'Baby_Cookie_Kitchen_4s.mp4',
       treat: 'Baby_Treat_Kitchen_4s.mp4',
-      cook: 'Baby_Cook_Kitchen_4s.mp4'
+      cook: 'Baby_Cook_Kitchen_4s.mp4',
+      'fridge-kibble': 'Baby_Porridge_Kitchen_4s_Cropped.mp4',
+      'fridge-chicken': 'Baby_Chicken_Kitchen_4s_Cropped.mp4',
+      'fridge-cheese': 'Baby_Cheese_Kitchen_4s_Cropped.mp4',
+      'fridge-banana': 'Baby_Banana_Kitchen_4s_Cropped.mp4'
     },
     bathroom: {
       bath: 'Baby_Bath_Bathroom_4s.mp4',
