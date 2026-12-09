@@ -36,7 +36,9 @@
       'fridge-kibble': 'Baby_Porridge_Kitchen_4s_Cropped.mp4',
       'fridge-chicken': 'Baby_Chicken_Kitchen_4s_Cropped.mp4',
       'fridge-cheese': 'Baby_Cheese_Kitchen_4s_Cropped.mp4',
-      'fridge-banana': 'Baby_Banana_Kitchen_4s_Cropped.mp4'
+      'fridge-banana': 'Baby_Banana_Kitchen_4s_Cropped.mp4',
+      'fridge-juice': 'Baby_Juice_Kitchen_4s_Cropped.mp4',
+      'fridge-turkey': 'Baby_Meat_Kitchen_4s_Cropped.mp4'
     },
     bathroom: {
       bath: 'Baby_Bath_Bathroom_4s.mp4',
@@ -61,6 +63,10 @@
     }
   };
   const puppyRoomFiles = {
+    kitchen: {
+      'fridge-kibble': 'Puppy_Porridge_Kitchen_4s_Cropped.mp4',
+      'fridge-chicken': 'Puppy_Chicken_Kitchen_4s_Cropped.mp4'
+    },
     bathroom: { bath: 'Puppy_Bath_Bathroom_4s.mp4' },
     bedroom: { sleep: 'Puppy_Sleep_Bedroom_4s.mp4', play: 'Puppy_Play_Bedroom_4s.mp4' }
   };
@@ -278,7 +284,7 @@
         return true;
       }
       const puppyRoomFile = puppy2d ? slot?.file || puppyRoomFiles[room]?.[action] : undefined;
-      const framedPuppyRoomClip = puppyRoomFile && (room === 'bathroom' || room === 'garden');
+      const framedPuppyRoomClip = puppyRoomFile && (room === 'bathroom' || room === 'garden' || action.startsWith('fridge-'));
       const babyRoomFile = baby2d ? babySlot?.file || babyRoomFiles[room]?.[action] : undefined;
       const adultSlot = is2d && stage === 'Adult'
         ? adultActions[room]?.find(entry => (entry.id || entry.name) === action || (room === 'bedroom' && entry.name === 'touch' && action === 'touch'))
