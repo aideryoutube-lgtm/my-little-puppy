@@ -765,7 +765,7 @@ test('Adult Garden preserves five slots, original audio, and rewards only comple
   assert.equal(save().xp, before);
 });
 
-for (const [stage,xp,foods] of [['Baby',0,[['kibble','Porridge',20],['chicken','Chicken',40],['cheese','Cheese',12],['banana','Banana',10],['juice','Juice',10],['turkey','Meat',45]]],['Puppy',200,[['kibble','Porridge',20],['chicken','Chicken',40]]]]) test(stage+' fridge foods play dedicated clips, reward once and cost no coins', t => {
+for (const [stage,xp,foods] of [['Baby',0,[['kibble','Porridge',20],['chicken','Chicken',40],['cheese','Cheese',12],['banana','Banana',10],['juice','Juice',10],['turkey','Meat',45]]],['Puppy',200,[['kibble','Porridge',20],['chicken','Chicken',40],['cheese','Cheese',12],['banana','Banana',10],['juice','Juice',10]]]]) test(stage+' fridge foods play dedicated clips, reward once and cost no coins', t => {
   const {w,$,click,save}=setup(t,{xp,coins:0,hunger:0,growthStage:stage,growthRules:2});
   w.pawtopiaWorld.commit('room','kitchen');
   for (const [food,clip,hunger] of foods) {

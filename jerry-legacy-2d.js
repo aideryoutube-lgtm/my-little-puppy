@@ -65,7 +65,10 @@
   const puppyRoomFiles = {
     kitchen: {
       'fridge-kibble': 'Puppy_Porridge_Kitchen_4s_Cropped.mp4',
-      'fridge-chicken': 'Puppy_Chicken_Kitchen_4s_Cropped.mp4'
+      'fridge-chicken': 'Puppy_Chicken_Kitchen_4s_Cropped.mp4',
+      'fridge-cheese': 'Puppy_Cheese_Kitchen_4s_Cropped.mp4',
+      'fridge-banana': 'Puppy_Banana_Kitchen_4s_Cropped.mp4',
+      'fridge-juice': 'Puppy_Juice_Kitchen_4s_Cropped.mp4'
     },
     bathroom: { bath: 'Puppy_Bath_Bathroom_4s.mp4' },
     bedroom: { sleep: 'Puppy_Sleep_Bedroom_4s.mp4', play: 'Puppy_Play_Bedroom_4s.mp4' }
