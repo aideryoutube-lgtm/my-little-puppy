@@ -68,7 +68,8 @@
       'fridge-chicken': 'Puppy_Chicken_Kitchen_4s_Cropped.mp4',
       'fridge-cheese': 'Puppy_Cheese_Kitchen_4s_Cropped.mp4',
       'fridge-banana': 'Puppy_Banana_Kitchen_4s_Cropped.mp4',
-      'fridge-juice': 'Puppy_Juice_Kitchen_4s_Cropped.mp4'
+      'fridge-juice': 'Puppy_Juice_Kitchen_4s_Cropped.mp4',
+      'fridge-turkey': 'Puppy_Meat_Kitchen_4s_Cropped.mp4'
     },
     bathroom: { bath: 'Puppy_Bath_Bathroom_4s.mp4' },
     bedroom: { sleep: 'Puppy_Sleep_Bedroom_4s.mp4', play: 'Puppy_Play_Bedroom_4s.mp4' }
@@ -135,6 +136,10 @@
       };
     });
   }
+  const adultFridgeFiles = {
+    'fridge-kibble': 'Adult_Porridge_Kitchen_4s_Cropped.mp4',
+    'fridge-cheese': 'Adult_Cheese_Kitchen_4s_Cropped.mp4'
+  };
   const adultActions = {
     bathroom: [
       { name: 'bath', file: 'Adult_Bath_Bathroom_4s.mp4' },
@@ -264,7 +269,7 @@
     if (outcome === 'completed') {
       if (request.complete) request.complete();
       else window.pawtopiaWorld.completeAction();
-    } else if (outcome === 'error' && !request.babyRoomFile && !request.adultSlot) {
+    } else if (outcome === 'error' && !request.babyRoomFile && !request.adultSlot && !request.action.startsWith('fridge-')) {
       request.complete?.(false);
     }
   }
@@ -289,11 +294,12 @@
       const puppyRoomFile = puppy2d ? slot?.file || puppyRoomFiles[room]?.[action] : undefined;
       const framedPuppyRoomClip = puppyRoomFile && (room === 'bathroom' || room === 'garden' || action.startsWith('fridge-'));
       const babyRoomFile = baby2d ? babySlot?.file || babyRoomFiles[room]?.[action] : undefined;
+      const adultFridgeFile = is2d && stage === 'Adult' && room === 'kitchen' ? adultFridgeFiles[action] : undefined;
       const adultSlot = is2d && stage === 'Adult'
         ? adultActions[room]?.find(entry => (entry.id || entry.name) === action || (room === 'bedroom' && entry.name === 'touch' && action === 'touch'))
         : undefined;
       if (adultSlot?.unavailable) return true;
-      const file = adultSlot?.file || babyRoomFile || puppyRoomFile || videos[stage]?.[action];
+      const file = adultFridgeFile || adultSlot?.file || babyRoomFile || puppyRoomFile || videos[stage]?.[action];
       if (adultSlot?.id === 'adult-kitchen-drink') {
         complete = () => window.pawtopiaWorld.commit('water', undefined, true);
       }
