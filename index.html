@@ -238,7 +238,12 @@ function notifyJerryAction(action,finishMeal,finishSleep,finishAction){
 }
 function serveMeal(food,report,fridge=false){
  if($('scene').hasAttribute('data-care-busy'))return;
- const special=fridge&&window.pawtopiaJerryMode==='2d'&&s.world.room==='kitchen'&&((s.growthStage==='Baby'&&['kibble','chicken','cheese','banana','juice','turkey'].includes(food))||(s.growthStage==='Puppy'&&['kibble','chicken','cheese','banana','juice','turkey'].includes(food))||(s.growthStage==='Adult'&&['kibble','cheese'].includes(food)));
+ const fridge2d=fridge&&window.pawtopiaJerryMode==='2d'&&s.world.room==='kitchen';
+ if(fridge2d&&s.growthStage==='Adult'&&food==='chicken'){
+  window.pawtopiaJerryVideo?.play('fridge-chicken');
+  return;
+ }
+ const special=fridge2d&&((s.growthStage==='Baby'&&['kibble','chicken','cheese','banana','juice','turkey'].includes(food))||(s.growthStage==='Puppy'&&['kibble','chicken','cheese','banana','juice','turkey'].includes(food))||(s.growthStage==='Adult'&&['kibble','cheese','banana','juice'].includes(food)));
  if(food){
   const foodItem=window.PawtopiaWorldCore.foods.find(item=>item.id===food);
   if(!foodItem||(!special&&!s.world.testUnlimitedCoins&&s.coins<foodItem.price)){
