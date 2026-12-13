@@ -138,9 +138,11 @@
   }
   const adultFridgeFiles = {
     'fridge-kibble': 'Adult_Porridge_Kitchen_4s_Cropped.mp4',
+    'fridge-chicken': 'Adult_Chicken_Kitchen_4s_Cropped.mp4',
     'fridge-cheese': 'Adult_Cheese_Kitchen_4s_Cropped.mp4',
     'fridge-banana': 'Adult_Banana_Kitchen_4s_Cropped.mp4',
-    'fridge-juice': 'Adult_Juice_Kitchen_4s_Cropped.mp4'
+    'fridge-juice': 'Adult_Juice_Kitchen_4s_Cropped.mp4',
+    'fridge-turkey': 'Adult_Meat_Kitchen_4s_Cropped.mp4'
   };
   const adultActions = {
     bathroom: [
