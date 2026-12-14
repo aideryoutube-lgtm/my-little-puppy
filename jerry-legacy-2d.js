@@ -27,6 +27,7 @@
   bathroomPanel.hidden = true;
   const babyRoomFiles = {
     kitchen: {
+      'baby-touch': 'Baby_Touch_Kitchen_4s_Cropped.mp4',
       feed: 'Baby_Feed_Kitchen_4s.mp4',
       drink: 'Baby_Drink_Kitchen_4s_DeepCrop.mp4',
       snack: 'Baby_Snack_Kitchen_4s_DeepCrop.mp4',
@@ -41,6 +42,7 @@
       'fridge-turkey': 'Baby_Meat_Kitchen_4s_Cropped.mp4'
     },
     bathroom: {
+      'baby-touch': 'Baby_Touch_Bathroom_4s_Cropped.mp4',
       bath: 'Baby_Bath_Bathroom_4s.mp4',
       bubbles: 'Baby_Bubbles_Bathroom_4s.mp4',
       brush: 'Baby_Brush_Bathroom_4s.mp4',
@@ -48,6 +50,7 @@
       mirror: 'Baby_Mirror_Bathroom_4s.mp4'
     },
     garden: {
+      'baby-touch': 'Baby_Touch_Garden_4s_Cropped.mp4',
       house: 'Baby_House_Garden_4s.mp4',
       run: 'Baby_Run_Garden_4s.mp4',
       fetch: 'Baby_Ball_Garden_4s.mp4',
@@ -55,6 +58,7 @@
       explore: 'Baby_Explore_Garden_4s.mp4'
     },
     bedroom: {
+      'baby-touch': 'Baby_Touch_Bedroom_4s_Cropped.mp4',
       sleep: 'Baby_Sleep_Bedroom_4s.mp4',
       play: 'Baby_Play_Bedroom_4s.mp4',
       dress: 'Baby_Dress_Bedroom_4s.mp4',
@@ -271,7 +275,8 @@
       status.hidden = false;
     }
     if (outcome === 'completed') {
-      if (request.complete) request.complete();
+      if (request.action === 'baby-touch') window.pawtopiaWorld.completeBabyTouch();
+      else if (request.complete) request.complete();
       else window.pawtopiaWorld.completeAction();
     } else if (outcome === 'error' && !request.babyRoomFile && !request.adultSlot && !request.action.startsWith('fridge-')) {
       request.complete?.(false);
@@ -302,6 +307,7 @@
       const adultSlot = is2d && stage === 'Adult'
         ? adultActions[room]?.find(entry => (entry.id || entry.name) === action || (room === 'bedroom' && entry.name === 'touch' && action === 'touch'))
         : undefined;
+      if (action === 'baby-touch' && !babyRoomFile) return false;
       if (adultSlot?.unavailable) return true;
       const file = adultFridgeFile || adultSlot?.file || babyRoomFile || puppyRoomFile || videos[stage]?.[action];
       if (adultSlot?.id === 'adult-kitchen-drink') {
@@ -328,9 +334,9 @@
       renderActions();
       video.id = 'jerryLegacyClip';
       video.playsInline = true;
-      video.muted = !adultSlot && !slot && !babyRoomFile && !framedPuppyRoomClip;
+      video.muted = action === 'baby-touch' || !adultSlot && !slot && !babyRoomFile && !framedPuppyRoomClip;
       if (slot && !framedPuppyRoomClip) video.classList.add('puppy-room-action-clip');
-      if (babyRoomFile && room === 'bedroom' && action !== 'sleep') {
+      if (babyRoomFile && room === 'bedroom' && action !== 'sleep' && action !== 'baby-touch') {
         video.classList.add('baby-bedroom-action-clip');
       }
       video.setAttribute('aria-label', 'Jerry: ' + action);
