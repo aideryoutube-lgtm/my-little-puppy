@@ -68,6 +68,7 @@
   };
   const puppyRoomFiles = {
     kitchen: {
+      'puppy-touch': 'Puppy_Touch_Kitchen_4s_Cropped.mp4',
       'fridge-kibble': 'Puppy_Porridge_Kitchen_4s_Cropped.mp4',
       'fridge-chicken': 'Puppy_Chicken_Kitchen_4s_Cropped.mp4',
       'fridge-cheese': 'Puppy_Cheese_Kitchen_4s_Cropped.mp4',
@@ -75,8 +76,15 @@
       'fridge-juice': 'Puppy_Juice_Kitchen_4s_Cropped.mp4',
       'fridge-turkey': 'Puppy_Meat_Kitchen_4s_Cropped.mp4'
     },
-    bathroom: { bath: 'Puppy_Bath_Bathroom_4s.mp4' },
-    bedroom: { sleep: 'Puppy_Sleep_Bedroom_4s.mp4', play: 'Puppy_Play_Bedroom_4s.mp4' }
+    bathroom: {
+      'puppy-touch': 'Puppy_Touch_Bathroom_4s_Cropped.mp4',
+      bath: 'Puppy_Bath_Bathroom_4s.mp4'
+    },
+    bedroom: {
+      'puppy-touch': 'Puppy_Touch_Bedroom_4s_Cropped.mp4',
+      sleep: 'Puppy_Sleep_Bedroom_4s.mp4',
+      play: 'Puppy_Play_Bedroom_4s.mp4'
+    }
   };
   for (const [label, icon, file] of bathroomActions) {
     const action = label.toLowerCase();
@@ -275,7 +283,7 @@
       status.hidden = false;
     }
     if (outcome === 'completed') {
-      if (request.action === 'baby-touch') window.pawtopiaWorld.completeBabyTouch();
+      if (request.roomTouch) window.pawtopiaWorld.completeRoomTouch();
       else if (request.complete) request.complete();
       else window.pawtopiaWorld.completeAction();
     } else if (outcome === 'error' && !request.babyRoomFile && !request.adultSlot && !request.action.startsWith('fridge-')) {
@@ -301,13 +309,14 @@
         return true;
       }
       const puppyRoomFile = puppy2d ? slot?.file || puppyRoomFiles[room]?.[action] : undefined;
-      const framedPuppyRoomClip = puppyRoomFile && (room === 'bathroom' || room === 'garden' || action.startsWith('fridge-'));
+      const framedPuppyRoomClip = puppyRoomFile && (room === 'bathroom' || room === 'garden' || action.startsWith('fridge-') || action === 'puppy-touch');
       const babyRoomFile = baby2d ? babySlot?.file || babyRoomFiles[room]?.[action] : undefined;
       const adultFridgeFile = is2d && stage === 'Adult' && room === 'kitchen' ? adultFridgeFiles[action] : undefined;
       const adultSlot = is2d && stage === 'Adult'
         ? adultActions[room]?.find(entry => (entry.id || entry.name) === action || (room === 'bedroom' && entry.name === 'touch' && action === 'touch'))
         : undefined;
-      if (action === 'baby-touch' && !babyRoomFile) return false;
+      const roomTouch = action === 'baby-touch' || action === 'puppy-touch';
+      if (roomTouch && !babyRoomFile && !puppyRoomFile) return false;
       if (adultSlot?.unavailable) return true;
       const file = adultFridgeFile || adultSlot?.file || babyRoomFile || puppyRoomFile || videos[stage]?.[action];
       if (adultSlot?.id === 'adult-kitchen-drink') {
@@ -327,7 +336,7 @@
         return false;
       }
       const video = document.createElement('video');
-      const request = { video, stage, room, action, complete, babyRoomFile, adultSlot };
+      const request = { video, stage, room, action, complete, babyRoomFile, adultSlot, roomTouch };
       active = request;
       scene.setAttribute('data-care-busy', '');
       buttons.forEach(button => { button.disabled = true; });
@@ -336,7 +345,7 @@
       video.playsInline = true;
       video.muted = action === 'baby-touch' || !adultSlot && !slot && !babyRoomFile && !framedPuppyRoomClip;
       if (slot && !framedPuppyRoomClip) video.classList.add('puppy-room-action-clip');
-      if (babyRoomFile && room === 'bedroom' && action !== 'sleep' && action !== 'baby-touch') {
+      if (babyRoomFile && room === 'bedroom' && action !== 'sleep' && !roomTouch) {
         video.classList.add('baby-bedroom-action-clip');
       }
       video.setAttribute('aria-label', 'Jerry: ' + action);

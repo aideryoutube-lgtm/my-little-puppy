@@ -115,7 +115,7 @@ $('worldShopButton').onclick=$('shop').onclick=()=>open('shop');$('worldInventor
 // Use the displayed sprite's alpha channel so transparent corners never pet Jerry.
 let touchMaskSource;
 let touchMask;
-function hitsBabyJerry(event) {
+function hitsJerrySprite(event) {
   const sprite = $('roomJerry');
   if (sprite.hidden || !sprite.complete || !sprite.naturalWidth) return false;
   if (!event.detail) return true; // Keyboard activation of the existing portrait.
@@ -136,10 +136,28 @@ function hitsBabyJerry(event) {
   const pixel = Math.floor(y * touchMask.height) * touchMask.width + Math.floor(x * touchMask.width);
   return touchMask.data[pixel * 4 + 3] >= 128;
 }
+// Bathroom artwork already includes Pepi. Trace his silhouette in the 512 × 830 room crop.
+let puppyBathroomMask;
+function hitsPuppyBathroom(event) {
+  if (!event.detail) return true;
+  const rect = $('scene').getBoundingClientRect();
+  const x = (event.clientX - rect.left) * 512 / rect.width;
+  const y = (event.clientY - rect.top) * 830 / rect.height;
+  if (!puppyBathroomMask) {
+    const context = document.createElement('canvas').getContext('2d');
+    const silhouette = new Path2D('M219 403 Q226 367 248 359 Q267 354 275 393 Q286 393 301 398 Q320 381 337 391 Q350 408 341 441 Q340 477 317 510 Q337 527 340 568 Q342 601 319 608 Q302 611 287 605 Q281 616 256 613 Q238 615 229 606 Q202 612 187 596 Q175 584 175 564 Q176 538 199 512 Q184 486 187 457 Q190 424 219 403 Z');
+    puppyBathroomMask = { context, silhouette };
+  }
+  return puppyBathroomMask.context.isPointInPath(puppyBathroomMask.silhouette, x, y);
+}
 window.pawtopiaReaction=e=>{if($('scene').hasAttribute('data-care-busy'))return;if(window.pawtopiaJerryMode==='2d'){
   const { growthStage, world } = api.snapshot();
   if (growthStage === 'Baby' && ['kitchen', 'bedroom', 'bathroom', 'garden'].includes(world.room)) {
-    if (!$('roomCanvas').classList.contains('decor-editing') && hitsBabyJerry(e)) api.action('baby-touch');
+    if (!$('roomCanvas').classList.contains('decor-editing') && hitsJerrySprite(e)) api.action('baby-touch');
+  } else if (growthStage === 'Puppy' && ['kitchen', 'bedroom', 'bathroom'].includes(world.room)) {
+    if ($('roomCanvas').classList.contains('decor-editing')) return;
+    const hitsPepi = world.room === 'bathroom' ? hitsPuppyBathroom(e) : hitsJerrySprite(e);
+    if (hitsPepi) api.action('puppy-touch');
   } else api.action('touch');
   return;
 }const rect=$('portrait').getBoundingClientRect(),y=e&&e.detail?((e.clientY-rect.top)/rect.height):.5,s=api.snapshot(),stage=s.growthStage,limits=stage==='Puppy'?[.35,.47,.6]:stage==='Adult'?[.48,.57,.7]:[.62,.68,.73];const zone=y<limits[0]?'head':y<limits[1]?'back':y<limits[2]?'belly':'paws',now=Date.now(),double=now-lastTap<320;lastTap=now;const notes={head:'Happy head pats!',back:'Gentle strokes for Jerry.',belly:'Tickle time! Sparkly belly rubs.',paws:'Hello, tiny paws!'};message(double?'Double the pats, double the love!':notes[zone]);api.action('touch');burst(double?'💖':zone==='belly'?'✨':zone==='paws'?'🐾':'💛');sound('happy');};
