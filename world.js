@@ -136,28 +136,37 @@ function hitsJerrySprite(event) {
   const pixel = Math.floor(y * touchMask.height) * touchMask.width + Math.floor(x * touchMask.width);
   return touchMask.data[pixel * 4 + 3] >= 128;
 }
-// Bathroom artwork already includes Pepi. Trace his silhouette in the 512 × 830 room crop.
-let puppyBathroomMask;
-function hitsPuppyBathroom(event) {
+// These room backgrounds include the dog. Trace each silhouette in its displayed crop.
+const roomTouchSilhouettes = {
+  puppyBathroom: [830, 'M219 403 Q226 367 248 359 Q267 354 275 393 Q286 393 301 398 Q320 381 337 391 Q350 408 341 441 Q340 477 317 510 Q337 527 340 568 Q342 601 319 608 Q302 611 287 605 Q281 616 256 613 Q238 615 229 606 Q202 612 187 596 Q175 584 175 564 Q176 538 199 512 Q184 486 187 457 Q190 424 219 403 Z'],
+  puppyGarden: [830, 'M238 391 Q247 358 262 357 Q282 355 286 389 L304 396 Q324 377 337 385 Q352 398 337 441 Q334 474 310 501 Q338 511 340 538 Q341 564 321 574 Q306 581 289 576 Q281 584 263 581 Q245 586 234 576 Q213 580 200 569 Q180 559 188 537 Q187 515 221 495 Q203 470 207 440 Q210 408 238 391 Z'],
+  adultKitchen: [830, 'M213 388 Q225 349 251 348 Q271 351 279 388 L295 397 Q321 378 338 388 Q359 403 342 461 Q342 486 328 508 Q359 492 384 522 Q420 554 402 610 Q392 642 356 658 Q344 694 307 691 Q289 693 279 684 Q278 704 252 697 Q228 705 214 692 Q176 700 143 682 Q110 663 116 625 Q117 591 144 558 Q139 531 156 505 Q138 481 146 450 Q153 412 179 405 Q194 388 213 388 Z'],
+  adultBedroom: [804, 'M194 254 Q205 225 232 213 Q254 201 263 251 L286 263 Q320 246 334 255 Q360 269 342 316 Q346 350 323 384 Q345 370 369 383 Q409 404 413 453 Q417 507 365 538 Q343 572 313 571 Q288 577 274 562 Q274 581 251 578 Q229 584 218 576 Q201 582 189 569 Q165 578 141 566 Q103 545 109 502 Q113 481 132 458 Q111 434 136 381 Q124 358 137 324 Q143 280 194 254 Z']
+};
+const roomTouchPaths = new Map();
+let roomTouchContext;
+function hitsRoomArtwork(event, name) {
   if (!event.detail) return true;
+  const [height, outline] = roomTouchSilhouettes[name];
   const rect = $('scene').getBoundingClientRect();
   const x = (event.clientX - rect.left) * 512 / rect.width;
-  const y = (event.clientY - rect.top) * 830 / rect.height;
-  if (!puppyBathroomMask) {
-    const context = document.createElement('canvas').getContext('2d');
-    const silhouette = new Path2D('M219 403 Q226 367 248 359 Q267 354 275 393 Q286 393 301 398 Q320 381 337 391 Q350 408 341 441 Q340 477 317 510 Q337 527 340 568 Q342 601 319 608 Q302 611 287 605 Q281 616 256 613 Q238 615 229 606 Q202 612 187 596 Q175 584 175 564 Q176 538 199 512 Q184 486 187 457 Q190 424 219 403 Z');
-    puppyBathroomMask = { context, silhouette };
-  }
-  return puppyBathroomMask.context.isPointInPath(puppyBathroomMask.silhouette, x, y);
+  const y = (event.clientY - rect.top) * height / rect.height;
+  roomTouchContext ??= document.createElement('canvas').getContext('2d');
+  if (!roomTouchPaths.has(name)) roomTouchPaths.set(name, new Path2D(outline));
+  return roomTouchContext.isPointInPath(roomTouchPaths.get(name), x, y);
 }
 window.pawtopiaReaction=e=>{if($('scene').hasAttribute('data-care-busy'))return;if(window.pawtopiaJerryMode==='2d'){
   const { growthStage, world } = api.snapshot();
   if (growthStage === 'Baby' && ['kitchen', 'bedroom', 'bathroom', 'garden'].includes(world.room)) {
     if (!$('roomCanvas').classList.contains('decor-editing') && hitsJerrySprite(e)) api.action('baby-touch');
-  } else if (growthStage === 'Puppy' && ['kitchen', 'bedroom', 'bathroom'].includes(world.room)) {
+  } else if (growthStage === 'Puppy' && ['kitchen', 'bedroom', 'bathroom', 'garden'].includes(world.room)) {
     if ($('roomCanvas').classList.contains('decor-editing')) return;
-    const hitsPepi = world.room === 'bathroom' ? hitsPuppyBathroom(e) : hitsJerrySprite(e);
+    const artwork = { bathroom: 'puppyBathroom', garden: 'puppyGarden' }[world.room];
+    const hitsPepi = artwork ? hitsRoomArtwork(e, artwork) : hitsJerrySprite(e);
     if (hitsPepi) api.action('puppy-touch');
+  } else if (growthStage === 'Adult' && ['kitchen', 'bedroom'].includes(world.room)) {
+    const artwork = world.room === 'kitchen' ? 'adultKitchen' : 'adultBedroom';
+    if (!$('roomCanvas').classList.contains('decor-editing') && hitsRoomArtwork(e, artwork)) api.action('adult-touch');
   } else api.action('touch');
   return;
 }const rect=$('portrait').getBoundingClientRect(),y=e&&e.detail?((e.clientY-rect.top)/rect.height):.5,s=api.snapshot(),stage=s.growthStage,limits=stage==='Puppy'?[.35,.47,.6]:stage==='Adult'?[.48,.57,.7]:[.62,.68,.73];const zone=y<limits[0]?'head':y<limits[1]?'back':y<limits[2]?'belly':'paws',now=Date.now(),double=now-lastTap<320;lastTap=now;const notes={head:'Happy head pats!',back:'Gentle strokes for Jerry.',belly:'Tickle time! Sparkly belly rubs.',paws:'Hello, tiny paws!'};message(double?'Double the pats, double the love!':notes[zone]);api.action('touch');burst(double?'💖':zone==='belly'?'✨':zone==='paws'?'🐾':'💛');sound('happy');};

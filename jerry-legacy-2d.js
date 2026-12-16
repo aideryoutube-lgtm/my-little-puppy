@@ -80,6 +80,9 @@
       'puppy-touch': 'Puppy_Touch_Bathroom_4s_Cropped.mp4',
       bath: 'Puppy_Bath_Bathroom_4s.mp4'
     },
+    garden: {
+      'puppy-touch': 'Puppy_Touch_Garden_4s_Cropped.mp4'
+    },
     bedroom: {
       'puppy-touch': 'Puppy_Touch_Bedroom_4s_Cropped.mp4',
       sleep: 'Puppy_Sleep_Bedroom_4s.mp4',
@@ -148,6 +151,10 @@
       };
     });
   }
+  const adultTouchFiles = {
+    kitchen: 'Adult_Touch_Kitchen_4s_Cropped.mp4',
+    bedroom: 'Adult_Touch_Bedroom_4s_Cropped.mp4'
+  };
   const adultFridgeFiles = {
     'fridge-kibble': 'Adult_Porridge_Kitchen_4s_Cropped.mp4',
     'fridge-chicken': 'Adult_Chicken_Kitchen_4s_Cropped.mp4',
@@ -315,10 +322,11 @@
       const adultSlot = is2d && stage === 'Adult'
         ? adultActions[room]?.find(entry => (entry.id || entry.name) === action || (room === 'bedroom' && entry.name === 'touch' && action === 'touch'))
         : undefined;
-      const roomTouch = action === 'baby-touch' || action === 'puppy-touch';
-      if (roomTouch && !babyRoomFile && !puppyRoomFile) return false;
+      const adultTouchFile = is2d && stage === 'Adult' && action === 'adult-touch' ? adultTouchFiles[room] : undefined;
+      const roomTouch = action === 'baby-touch' || action === 'puppy-touch' || action === 'adult-touch';
+      if (roomTouch && !babyRoomFile && !puppyRoomFile && !adultTouchFile) return false;
       if (adultSlot?.unavailable) return true;
-      const file = adultFridgeFile || adultSlot?.file || babyRoomFile || puppyRoomFile || videos[stage]?.[action];
+      const file = adultTouchFile || adultFridgeFile || adultSlot?.file || babyRoomFile || puppyRoomFile || videos[stage]?.[action];
       if (adultSlot?.id === 'adult-kitchen-drink') {
         complete = () => window.pawtopiaWorld.commit('water', undefined, true);
       }
@@ -343,7 +351,7 @@
       renderActions();
       video.id = 'jerryLegacyClip';
       video.playsInline = true;
-      video.muted = action === 'baby-touch' || !adultSlot && !slot && !babyRoomFile && !framedPuppyRoomClip;
+      video.muted = action === 'baby-touch' || !adultTouchFile && !adultSlot && !slot && !babyRoomFile && !framedPuppyRoomClip;
       if (slot && !framedPuppyRoomClip) video.classList.add('puppy-room-action-clip');
       if (babyRoomFile && room === 'bedroom' && action !== 'sleep' && !roomTouch) {
         video.classList.add('baby-bedroom-action-clip');
