@@ -153,7 +153,9 @@
   }
   const adultTouchFiles = {
     kitchen: 'Adult_Touch_Kitchen_4s_Cropped.mp4',
-    bedroom: 'Adult_Touch_Bedroom_4s_Cropped.mp4'
+    bedroom: 'Adult_Touch_Bedroom_4s_Cropped.mp4',
+    bathroom: 'Adult_Touch_Bathroom_4s_Cropped.mp4',
+    garden: 'Adult_Touch_Garden_4s_Cropped.mp4'
   };
   const adultFridgeFiles = {
     'fridge-kibble': 'Adult_Porridge_Kitchen_4s_Cropped.mp4',

@@ -141,7 +141,9 @@ const roomTouchSilhouettes = {
   puppyBathroom: [830, 'M219 403 Q226 367 248 359 Q267 354 275 393 Q286 393 301 398 Q320 381 337 391 Q350 408 341 441 Q340 477 317 510 Q337 527 340 568 Q342 601 319 608 Q302 611 287 605 Q281 616 256 613 Q238 615 229 606 Q202 612 187 596 Q175 584 175 564 Q176 538 199 512 Q184 486 187 457 Q190 424 219 403 Z'],
   puppyGarden: [830, 'M238 391 Q247 358 262 357 Q282 355 286 389 L304 396 Q324 377 337 385 Q352 398 337 441 Q334 474 310 501 Q338 511 340 538 Q341 564 321 574 Q306 581 289 576 Q281 584 263 581 Q245 586 234 576 Q213 580 200 569 Q180 559 188 537 Q187 515 221 495 Q203 470 207 440 Q210 408 238 391 Z'],
   adultKitchen: [830, 'M213 388 Q225 349 251 348 Q271 351 279 388 L295 397 Q321 378 338 388 Q359 403 342 461 Q342 486 328 508 Q359 492 384 522 Q420 554 402 610 Q392 642 356 658 Q344 694 307 691 Q289 693 279 684 Q278 704 252 697 Q228 705 214 692 Q176 700 143 682 Q110 663 116 625 Q117 591 144 558 Q139 531 156 505 Q138 481 146 450 Q153 412 179 405 Q194 388 213 388 Z'],
-  adultBedroom: [804, 'M194 254 Q205 225 232 213 Q254 201 263 251 L286 263 Q320 246 334 255 Q360 269 342 316 Q346 350 323 384 Q345 370 369 383 Q409 404 413 453 Q417 507 365 538 Q343 572 313 571 Q288 577 274 562 Q274 581 251 578 Q229 584 218 576 Q201 582 189 569 Q165 578 141 566 Q103 545 109 502 Q113 481 132 458 Q111 434 136 381 Q124 358 137 324 Q143 280 194 254 Z']
+  adultBedroom: [804, 'M194 254 Q205 225 232 213 Q254 201 263 251 L286 263 Q320 246 334 255 Q360 269 342 316 Q346 350 323 384 Q345 370 369 383 Q409 404 413 453 Q417 507 365 538 Q343 572 313 571 Q288 577 274 562 Q274 581 251 578 Q229 584 218 576 Q201 582 189 569 Q165 578 141 566 Q103 545 109 502 Q113 481 132 458 Q111 434 136 381 Q124 358 137 324 Q143 280 194 254 Z'],
+  adultBathroom: [830, 'M199 333 Q216 294 244 288 Q269 283 278 333 Q291 337 299 343 Q336 322 350 339 Q366 355 349 402 Q349 431 333 448 Q363 442 385 464 Q418 487 415 526 Q416 567 379 590 Q368 611 346 620 Q313 638 282 625 Q274 641 249 635 Q241 640 223 635 Q206 637 199 624 Q175 635 151 623 Q122 618 111 588 Q99 555 120 532 Q128 522 142 512 Q130 488 148 457 Q138 428 150 392 Q159 353 199 333 Z'],
+  adultGarden: [830, 'M197 321 Q212 280 240 272 Q266 261 277 315 Q288 319 298 325 Q329 299 345 318 Q359 337 343 376 Q352 401 331 427 Q362 417 389 438 Q419 460 423 495 Q429 535 401 559 Q382 575 366 581 Q357 603 334 612 Q306 622 280 609 Q275 624 251 620 Q242 623 227 617 Q208 624 198 608 Q173 619 148 608 Q124 603 114 581 Q101 556 116 529 Q124 511 142 500 Q130 472 146 437 Q149 430 151 425 Q138 399 153 363 Q165 332 197 321 Z']
 };
 const roomTouchPaths = new Map();
 let roomTouchContext;
@@ -164,9 +166,9 @@ window.pawtopiaReaction=e=>{if($('scene').hasAttribute('data-care-busy'))return;
     const artwork = { bathroom: 'puppyBathroom', garden: 'puppyGarden' }[world.room];
     const hitsPepi = artwork ? hitsRoomArtwork(e, artwork) : hitsJerrySprite(e);
     if (hitsPepi) api.action('puppy-touch');
-  } else if (growthStage === 'Adult' && ['kitchen', 'bedroom'].includes(world.room)) {
-    const artwork = world.room === 'kitchen' ? 'adultKitchen' : 'adultBedroom';
-    if (!$('roomCanvas').classList.contains('decor-editing') && hitsRoomArtwork(e, artwork)) api.action('adult-touch');
+  } else if (growthStage === 'Adult' && world.room !== 'living') {
+    const artwork = { kitchen: 'adultKitchen', bedroom: 'adultBedroom', bathroom: 'adultBathroom', garden: 'adultGarden' }[world.room];
+    if (!$('roomCanvas').classList.contains('decor-editing') && artwork && hitsRoomArtwork(e, artwork)) api.action('adult-touch');
   } else api.action('touch');
   return;
 }const rect=$('portrait').getBoundingClientRect(),y=e&&e.detail?((e.clientY-rect.top)/rect.height):.5,s=api.snapshot(),stage=s.growthStage,limits=stage==='Puppy'?[.35,.47,.6]:stage==='Adult'?[.48,.57,.7]:[.62,.68,.73];const zone=y<limits[0]?'head':y<limits[1]?'back':y<limits[2]?'belly':'paws',now=Date.now(),double=now-lastTap<320;lastTap=now;const notes={head:'Happy head pats!',back:'Gentle strokes for Jerry.',belly:'Tickle time! Sparkly belly rubs.',paws:'Hello, tiny paws!'};message(double?'Double the pats, double the love!':notes[zone]);api.action('touch');burst(double?'💖':zone==='belly'?'✨':zone==='paws'?'🐾':'💛');sound('happy');};
